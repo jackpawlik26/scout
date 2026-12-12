@@ -7,6 +7,8 @@ struct Place: Identifiable, Hashable {
     let url: URL
     let name: String
     let symbol: String
+    /// A cloud service's logo from the asset catalog, drawn instead of `symbol`.
+    var logo: String?
     /// External drives, disk images and network shares show an eject button.
     var isEjectable = false
     var id: String { url.filePath }
@@ -441,12 +443,14 @@ final class AppServices {
         return FileManager.default.fileExists(atPath: url.filePath) ? url : nil
     }
 
-    /// OneDrive, Google Drive, Dropbox… (they live in ~/Library/CloudStorage).
+    /// OneDrive, Google Drive, Dropbox… (they live in ~/Library/CloudStorage), each with its service's logo.
     var cloudStorage: [Place] {
         let dir = home.appending(path: "Library/CloudStorage", directoryHint: .isDirectory)
         let names = (try? FileManager.default.contentsOfDirectory(atPath: dir.filePath)) ?? []
         return names.filter { !$0.hasPrefix(".") }.sorted().map {
-            Place(url: dir.appending(path: $0, directoryHint: .isDirectory), name: PathDisplay.cloudName($0), symbol: "cloud")
+            let provider = CloudProvider(folder: $0)
+            return Place(url: dir.appending(path: $0, directoryHint: .isDirectory), name: PathDisplay.cloudName($0),
+                         symbol: provider?.symbol ?? "cloud", logo: provider?.logo)
         }
     }
 
@@ -462,8 +466,12 @@ final class AppServices {
             let symbols = [homePath: "house", homePath + "/Desktop": "menubar.dock.rectangle", homePath + "/Documents": "doc",
                            homePath + "/Downloads": "arrow.down.circle", "/Applications": "square.grid.2x2"]
             let symbol = symbols[path] ?? (isDir.boolValue ? "folder" : "doc.text")
+            // A pinned cloud drive keeps its logo.
+            let cloudRoot = (path as NSString).deletingLastPathComponent == homePath + "/Library/CloudStorage"
+            let provider = cloudRoot ? CloudProvider(folder: (path as NSString).lastPathComponent) : nil
             return Place(url: isDir.boolValue ? .folder(path) : URL(filePath: path),
-                         name: FileManager.default.displayName(atPath: path), symbol: symbol)
+                         name: FileManager.default.displayName(atPath: path), symbol: provider?.symbol ?? symbol,
+                         logo: provider?.logo)
         }
     }
 

@@ -35,12 +35,79 @@ extension PathDisplay {
         }
         if account.hasSuffix("-folder") { account = account.dropLast("-folder".count) }
         if account.contains("@") { account = "" } // email addresses add noise
+        if account == provider { account = "" }   // Box names its folder "Box-Box"
 
-        let names = ["OneDrive": "OneDrive", "GoogleDrive": "Google Drive", "ProtonDrive": "Proton Drive",
-                     "Dropbox": "Dropbox", "Box": "Box", "iCloudDrive": "iCloud Drive"]
-        let name = names[String(provider)] ?? String(provider)
+        let name = CloudProvider(folder: folder)?.name ?? String(provider)
         return account.isEmpty ? name : "\(name) (\(account))"
     }
+}
+
+/// The services that sync into ~/Library/CloudStorage, recognized by the start of the
+/// folder name each one makes there ("OneDrive-Personal", "GoogleDrive-me@gmail.com").
+public enum CloudProvider: String, CaseIterable, Sendable {
+    case oneDrive, googleDrive, dropbox, box, protonDrive, iCloudDrive, mega, nextcloud, ownCloud,
+         tresorit, pCloud, synologyDrive, egnyte
+
+    public init?(folder: String) {
+        let prefix = folder.prefix { $0 != "-" }.lowercased().filter { $0 != " " }
+        guard let match = Self.allCases.first(where: { $0.folderPrefixes.contains(prefix) }) else { return nil }
+        self = match
+    }
+
+    private var folderPrefixes: [String] {
+        switch self {
+        case .oneDrive: ["onedrive"]
+        case .googleDrive: ["googledrive"]
+        case .dropbox: ["dropbox"]
+        case .box: ["box"]
+        case .protonDrive: ["protondrive"]
+        case .iCloudDrive: ["iclouddrive"]
+        case .mega: ["mega", "megasync"]
+        case .nextcloud: ["nextcloud"]
+        case .ownCloud: ["owncloud"]
+        case .tresorit: ["tresorit"]
+        case .pCloud: ["pcloud", "pclouddrive"]
+        case .synologyDrive: ["synologydrive"]
+        case .egnyte: ["egnyte"]
+        }
+    }
+
+    public var name: String {
+        switch self {
+        case .oneDrive: "OneDrive"
+        case .googleDrive: "Google Drive"
+        case .dropbox: "Dropbox"
+        case .box: "Box"
+        case .protonDrive: "Proton Drive"
+        case .iCloudDrive: "iCloud Drive"
+        case .mega: "MEGA"
+        case .nextcloud: "Nextcloud"
+        case .ownCloud: "ownCloud"
+        case .tresorit: "Tresorit"
+        case .pCloud: "pCloud Drive"
+        case .synologyDrive: "Synology Drive"
+        case .egnyte: "Egnyte"
+        }
+    }
+
+    /// The monochrome logo in the app's asset catalog, if there's one that reads at sidebar size.
+    public var logo: String? {
+        switch self {
+        case .oneDrive: "cloud.onedrive"
+        case .googleDrive: "cloud.googledrive"
+        case .dropbox: "cloud.dropbox"
+        case .box: "cloud.box"
+        case .protonDrive: "cloud.protondrive"
+        case .mega: "cloud.mega"
+        case .nextcloud: "cloud.nextcloud"
+        case .ownCloud: "cloud.owncloud"
+        case .tresorit: "cloud.tresorit"
+        case .iCloudDrive, .pCloud, .synologyDrive, .egnyte: nil
+        }
+    }
+
+    /// The SF Symbol to use when there's no logo.
+    public var symbol: String { self == .iCloudDrive ? "icloud" : "cloud" }
 }
 
 /// Typing paths in "Go to Path" (⌘L): "~" expansion and Tab completion.

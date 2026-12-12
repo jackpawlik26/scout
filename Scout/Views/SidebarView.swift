@@ -279,7 +279,7 @@ struct SidebarView: View {
     /// `dropsInto`: files dropped on the row move into the folder (Favorites does its own).
     private func placeRow(_ place: Place, dropsInto: Bool = true,
                           @ViewBuilder extraMenu: () -> some View = { EmptyView() }) -> some View {
-        SidebarRow(title: place.name, symbol: place.symbol,
+        SidebarRow(title: place.name, symbol: place.symbol, logo: place.logo,
                    isSelected: browser.isFolder && browser.location.filePath == place.id) {
             browser.go(to: place.url)
         }
@@ -315,6 +315,7 @@ struct SidebarView: View {
 struct SidebarRow: View {
     let title: String
     let symbol: String
+    var logo: String? = nil
     let isSelected: Bool
     let action: () -> Void
     @State private var isHovering = false
@@ -322,8 +323,17 @@ struct SidebarRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 9) {
-                Image(systemName: symbol)
-                    .font(.system(size: 13, weight: .regular))
+                Group {
+                    // A logo missing from the asset catalog falls back to the symbol (a cloud for cloud drives).
+                    if let logo, NSImage(named: logo) != nil {
+                        // Brand logos fill their box edge to edge, so they're drawn a little
+                        // smaller than the symbol's point size to look the same weight.
+                        Image(logo).renderingMode(.template).resizable().aspectRatio(contentMode: .fit)
+                            .frame(width: 14, height: 14)
+                    } else {
+                        Image(systemName: symbol).font(.system(size: 13, weight: .regular))
+                    }
+                }
                     .frame(width: 18)
                     .foregroundStyle(isSelected ? Color.textStrong : Color.textSubtle)
                 Text(title)

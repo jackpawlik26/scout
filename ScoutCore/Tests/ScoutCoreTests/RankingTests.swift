@@ -117,5 +117,24 @@ import Testing
                                     home: home) == "Proton Drive/UI")
         #expect(PathDisplay.cloudName("GoogleDrive-me@gmail.com") == "Google Drive")
         #expect(PathDisplay.cloudName("Dropbox") == "Dropbox")
+        #expect(PathDisplay.cloudName("Box-Box") == "Box")
+        #expect(PathDisplay.cloudName("SynologyDrive-Work") == "Synology Drive (Work)")
+        #expect(PathDisplay.cloudName("SomethingNew-Team") == "SomethingNew (Team)")
+    }
+
+    @Test func recognizesCloudProviders() {
+        #expect(CloudProvider(folder: "OneDrive-DePaulUniversity") == .oneDrive)
+        #expect(CloudProvider(folder: "GoogleDrive-me@gmail.com") == .googleDrive)
+        #expect(CloudProvider(folder: "Dropbox") == .dropbox)
+        #expect(CloudProvider(folder: "Dropbox-Personal") == .dropbox)
+        #expect(CloudProvider(folder: "Box-Box") == .box)
+        #expect(CloudProvider(folder: "ProtonDrive-me@proton.me-folder") == .protonDrive)
+        #expect(CloudProvider(folder: "MEGA-me@example.com") == .mega)
+        #expect(CloudProvider(folder: "Nextcloud-me@cloud.example.com") == .nextcloud)
+        #expect(CloudProvider(folder: "pCloudDrive") == .pCloud)
+        #expect(CloudProvider(folder: "Boxes") == nil)
+        #expect(CloudProvider(folder: "SomethingNew") == nil)
+        #expect(CloudProvider.oneDrive.logo == "cloud.onedrive")
+        #expect(CloudProvider.iCloudDrive.logo == nil && CloudProvider.iCloudDrive.symbol == "icloud")
     }
 }
