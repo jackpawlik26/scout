@@ -96,4 +96,8 @@ That builds Scout, puts it in Applications, opens it, and adds the `scout` comma
 - [Build Scout from source](docs/BUILDING.md): requirements, steps, troubleshooting
 - [Developing Scout](docs/DEVELOPING.md): how the code is organized, making a release
 
+## Support Scout
+
+Scout is free and stays free. If it saves you time, you can [send a tip in BTC, ETH, SOL or BNB](https://scoutformac.com/#support), or star the repo so more people find it.
+
 Scout is open source under the [MIT License](LICENSE).

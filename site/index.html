@@ -492,9 +492,17 @@
 <footer>
   <div class="wrap">
     <span class="foot-brand"><img src="assets/icon.png" alt="">Scout · a free file browser for macOS</span>
-    <nav aria-label="Footer"><a href="docs/">Docs</a><a href="changelog/">Changelog</a><a href="docs/#privacy">Privacy</a><a href="https://github.com/jackpawlik26/scout">GitHub</a><a href="https://github.com/jackpawlik26/scout/issues/new/choose">Report a bug</a></nav>
+    <nav aria-label="Footer"><a href="docs/">Docs</a><a href="changelog/">Changelog</a><a href="docs/#privacy">Privacy</a><a href="https://github.com/jackpawlik26/scout">GitHub</a><a href="https://github.com/jackpawlik26/scout/issues/new/choose">Report a bug</a><button class="support-btn" id="support-btn" type="button" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.500S3.500 15.500 3.500 9.300A4.700 4.700 0 0 1 12 6.600a4.700 4.700 0 0 1 8.500 2.700c0 6.200-8.500 11.200-8.500 11.200z"/></svg>Support Scout</button></nav>
   </div>
 </footer>
+
+<dialog class="support" id="support" aria-labelledby="support-title">
+  <form method="dialog"><button class="support-close" aria-label="Close">✕</button></form>
+  <h2 id="support-title">Support Scout</h2>
+  <p>Scout is free and stays free. If it saves you time, you can send a tip in crypto.</p>
+  <ul id="support-list"></ul>
+  <p class="support-note">Check the network before you send. Transfers can't be reversed.</p>
+</dialog>
 <script>
   // Reveal sections as they scroll in.
   const io = new IntersectionObserver((entries) => {
@@ -504,6 +512,40 @@
 
   // Close the mobile menu after picking a link.
   document.querySelectorAll(".nav-menu a").forEach((a) => a.addEventListener("click", () => a.closest("details").open = false));
+
+  // Tips.
+  const wallets = [
+    { coin: "Bitcoin", code: "SegWit", address: "bc1qrymca0n6x9c746x2e0ke36zl4ksqmu9f9s8cax" },
+    { coin: "Bitcoin", code: "Taproot", address: "bc1p3elpyuvetgce38rk4hh6f83zc8838m2ku5n5ryjwz0sypsn9qzlslcu4ft" },
+    { coin: "Ethereum", code: "also BNB Chain, Robinhood Chain", address: "0xb3160Ba0Ffce13e6B8E0E065c465954234f42C67" },
+    { coin: "Solana", code: "SOL", address: "HUh2B8r95eza61Exj6nM4zubmZoe7LygN7WHmJ9HPZhS" },
+  ];
+  {
+    const dialog = document.getElementById("support"), button = document.getElementById("support-btn");
+    document.getElementById("support-list").append(...wallets.map((w) => {
+      const row = document.createElement("li");
+      row.innerHTML = `<div><b>${w.coin} <span>${w.code}</span></b><code>${w.address}</code></div><button type="button" aria-label="Copy ${w.coin} (${w.code}) address">Copy</button>`;
+      const copy = row.querySelector("button");
+      copy.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(w.address); copy.textContent = "Copied"; }
+        catch { getSelection().selectAllChildren(row.querySelector("code")); copy.textContent = "Press ⌘C"; }
+        setTimeout(() => copy.textContent = "Copy", 1800);
+      });
+      return row;
+    }));
+    button.hidden = false;
+    button.addEventListener("click", () => dialog.showModal());
+    // A click outside the popup closes it.
+    dialog.addEventListener("click", (e) => {
+      const box = dialog.getBoundingClientRect();
+      if (e.target === dialog && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom)) dialog.close();
+    });
+    // scoutformac.com/#support opens it, for the link on GitHub.
+    const openFromLink = () => { if (location.hash === "#support" && !dialog.open) dialog.showModal(); };
+    addEventListener("hashchange", openFromLink);
+    openFromLink();
+    dialog.addEventListener("close", () => { if (location.hash === "#support") history.replaceState(null, "", location.pathname); });
+  }
 
   // The hero palette types a few searches.
   const icons = {

@@ -325,6 +325,28 @@ footer a { transition: color .15s; }
 footer a:hover { color: var(--fg); }
 .home footer { margin-top: 0; border-top: 0; }
 
+/* Support button + popup */
+footer .wrap nav { align-items: center; }
+.support-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 9px; background: none; color: var(--fg); font: 500 13.5px/1 var(--font); cursor: pointer; transition: background .15s; }
+.support-btn[hidden] { display: none; }
+.support-btn:hover { background: var(--accent-soft); }
+.support-btn svg { width: 14px; height: 14px; color: var(--accent); }
+.support { margin: auto; width: min(420px, calc(100vw - 32px)); padding: 26px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); color: var(--fg); box-shadow: var(--shot-shadow); }
+.support:focus, .support:focus-visible { outline: none; }
+.support::backdrop { background: rgba(10, 10, 20, 0.45); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.support h2 { font-size: 21px; letter-spacing: -0.03em; }
+.support p { margin-top: 6px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.support ul { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 8px; }
+.support li { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-soft); }
+.support li div { flex: 1; min-width: 0; }
+.support li b { display: block; font-size: 14px; font-weight: 600; }
+.support li b span { font-weight: 400; color: var(--muted); }
+.support code { display: block; margin-top: 4px; font: 400 12px/1.45 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.support li button { flex: none; min-width: 74px; height: 32px; padding: 0 10px; border: 0; border-radius: 9px; background: var(--fg); color: var(--bg); font: 500 13px/1 var(--font); cursor: pointer; }
+.support .support-note { margin-top: 14px; font-size: 13px; }
+.support-close { position: absolute; top: 18px; right: 18px; width: 32px; height: 32px; border: 0; border-radius: 9px; background: none; color: var(--muted); font-size: 14px; cursor: pointer; }
+.support-close:hover { background: var(--bg-soft); color: var(--fg); }
+
 /* Scroll reveal (only when JS is on) */
 .js [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .7s cubic-bezier(.2, .7, .2, 1), transform .7s cubic-bezier(.2, .7, .2, 1); }
 .js [data-reveal].in { opacity: 1; transform: none; }
