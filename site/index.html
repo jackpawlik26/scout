@@ -41,12 +41,13 @@
         <a href="changelog/">Changelog</a>
       </div>
       <div class="nav-right">
+        <a class="support-btn nav-support" href="#support"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.500S3.500 15.500 3.500 9.300A4.700 4.700 0 0 1 12 6.600a4.700 4.700 0 0 1 8.500 2.700c0 6.200-8.500 11.200-8.500 11.200z"/></svg>Support</a>
         <a class="nav-gh" href="https://github.com/jackpawlik26/scout" aria-label="Scout on GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
         <a class="btn btn-dark btn-sm" href="https://github.com/jackpawlik26/scout/releases/latest/download/Scout.zip">Download</a>
         <details class="nav-menu">
           <summary aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 6h12M3 12h12"/></svg></summary>
           <div class="menu">
-            <a href="#find">Find</a><a href="#organize">Organize</a><a href="#downloads">Downloads</a><a href="#developers">Developers</a><a href="docs/">Docs</a><a href="changelog/">Changelog</a><a href="https://github.com/jackpawlik26/scout">GitHub</a>
+            <a href="#find">Find</a><a href="#organize">Organize</a><a href="#downloads">Downloads</a><a href="#developers">Developers</a><a href="docs/">Docs</a><a href="changelog/">Changelog</a><a href="https://github.com/jackpawlik26/scout">GitHub</a><a href="#support">Support</a>
           </div>
         </details>
       </div>
@@ -492,7 +493,7 @@
 <footer>
   <div class="wrap">
     <span class="foot-brand"><img src="assets/icon.png" alt="">Scout · a free file browser for macOS</span>
-    <nav aria-label="Footer"><a href="docs/">Docs</a><a href="changelog/">Changelog</a><a href="docs/#privacy">Privacy</a><a href="https://github.com/jackpawlik26/scout">GitHub</a><a href="https://github.com/jackpawlik26/scout/issues/new/choose">Report a bug</a><button class="support-btn" id="support-btn" type="button" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.500S3.500 15.500 3.500 9.300A4.700 4.700 0 0 1 12 6.600a4.700 4.700 0 0 1 8.500 2.700c0 6.200-8.500 11.200-8.500 11.200z"/></svg>Support Scout</button></nav>
+    <nav aria-label="Footer"><a href="docs/">Docs</a><a href="changelog/">Changelog</a><a href="docs/#privacy">Privacy</a><a href="https://github.com/jackpawlik26/scout">GitHub</a><a href="https://github.com/jackpawlik26/scout/issues/new/choose">Report a bug</a><a class="support-btn" href="mailto:hello@scoutformac.com">Contact</a><a class="support-btn" id="support-btn" href="#support"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.500S3.500 15.500 3.500 9.300A4.700 4.700 0 0 1 12 6.600a4.700 4.700 0 0 1 8.500 2.700c0 6.200-8.500 11.200-8.500 11.200z"/></svg>Support Scout</a></nav>
   </div>
 </footer>
 
@@ -521,7 +522,7 @@
     { coin: "Solana", code: "SOL", address: "4FBM2jPc6LsuP8NdF5qVxsyPxAvqYPN8qSGPHzLdnUCb" },
   ];
   {
-    const dialog = document.getElementById("support"), button = document.getElementById("support-btn");
+    const dialog = document.getElementById("support");
     document.getElementById("support-list").append(...wallets.map((w) => {
       const row = document.createElement("li");
       row.innerHTML = `<div><b>${w.coin} <span>${w.code}</span></b><code>${w.address}</code></div><button type="button" aria-label="Copy ${w.coin} (${w.code}) address">Copy</button>`;
@@ -533,14 +534,12 @@
       });
       return row;
     }));
-    button.hidden = false;
-    button.addEventListener("click", () => dialog.showModal());
     // A click outside the popup closes it.
     dialog.addEventListener("click", (e) => {
       const box = dialog.getBoundingClientRect();
       if (e.target === dialog && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom)) dialog.close();
     });
-    // scoutformac.com/#support opens it, for the link on GitHub.
+    // Every Support button is a link to #support, which also works from GitHub.
     const openFromLink = () => { if (location.hash === "#support" && !dialog.open) dialog.showModal(); };
     addEventListener("hashchange", openFromLink);
     openFromLink();
