@@ -1,4 +1,4 @@
-**Scout 0.4.2**: cloud drives in the sidebar show their own logos, so OneDrive, Dropbox, Google Drive, Proton Drive and the rest are easy to tell apart. Plus everything in 0.4: your own fields, links on folders, saved layouts and more.
+**Scout 0.5.0**: know what's in the cloud. Files in iCloud, OneDrive, Dropbox and other cloud drives show when they're uploading, downloading or stuck, and you can download or free up a whole cloud folder at once.
 
 ### Install
 1. Download **Scout.zip** below and open it.
@@ -10,11 +10,10 @@ Needs macOS 26 or later. Works on Apple silicon and Intel Macs. Ask Scout and sm
 
 Prefer to build it yourself? With Xcode 26 and Homebrew, it's `git clone`, `brew install xcodegen` and `./scripts/install.sh`, with no "Open Anyway" step. See [Build Scout from source](https://github.com/jackpawlik26/scout/blob/main/docs/BUILDING.md).
 
-### Changed
-- **Cloud drive logos**: cloud drives in the sidebar show their service's logo instead of a plain cloud: OneDrive, Dropbox, Google Drive, Box, Proton Drive, MEGA, Nextcloud, ownCloud and Tresorit. A cloud drive you pin to Favorites keeps its logo.
-- Synology Drive, pCloud Drive and Egnyte get their proper names in the sidebar and in paths.
-
-### Fixed
-- Box shows as "Box" instead of "Box (Box)".
+### Added
+- **Live sync badges**: files in cloud drives show when they're uploading, downloading or waiting to upload, in list, icon and column view. The badges update on their own.
+- **Sync problems**: a red badge marks a file that can't sync. Point at it to see the reason.
+- **Shared files**: shared files and folders have a badge, and the info panel says who shared them.
+- **Whole folders at once**: right-click a cloud folder and choose **Download Folder…** or **Remove Downloads…**, or right-click a cloud drive in the sidebar to do the whole drive. Scout shows the size first, and files that haven't finished uploading always stay on your Mac.
 
 See the [docs](https://scoutformac.com/docs/) and the [changelog](https://scoutformac.com/changelog/). Found a bug? [Open an issue](https://github.com/jackpawlik26/scout/issues/new/choose).

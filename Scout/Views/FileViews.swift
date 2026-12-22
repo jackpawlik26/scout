@@ -70,7 +70,7 @@ struct FileTableView: View {
                         }
                     }
                     TagDots(tags: item.tags)
-                    CloudBadge(state: item.cloud)
+                    CloudBadge(item: item)
                     if browser.isNew(item) { NewDot() }
                     if let note = browser.services.note(item.path) {
                         Image(systemName: "note.text").font(.system(size: 10)).foregroundStyle(.secondary)
@@ -383,7 +383,7 @@ private struct GridCell: View {
                             in: RoundedRectangle(cornerRadius: 8))
             HStack(spacing: 4) {
                 TagDots(tags: item.tags, size: 8)
-                CloudBadge(state: item.cloud)
+                CloudBadge(item: item)
                 Text(services?.displayName(item) ?? item.name)
             }
                 .font(.ui(13))
@@ -466,21 +466,33 @@ private struct FolderDropTarget: ViewModifier {
     }
 }
 
-/// Online-only (cloud) or downloading, like Finder's cloud icons. Nothing when it's on this Mac.
+/// Sync status, like Finder's cloud icons: problems first, then what's moving. Nothing when
+/// a file is on this Mac and up to date.
 struct CloudBadge: View {
-    let state: CloudState?
+    let item: FileItem
+    /// On a selected row, where colors wouldn't show.
+    var isOnAccent = false
 
     var body: some View {
-        switch state {
-        case .online:
-            Image(systemName: "icloud.and.arrow.down").font(.system(size: 10, weight: .medium)).foregroundStyle(.secondary)
-                .help("In the cloud only. Opens after downloading.")
-        case .downloading:
-            Image(systemName: "arrow.down.circle.dotted").font(.system(size: 10, weight: .medium)).foregroundStyle(Color.accentColor)
-                .help("Downloading")
-        default:
-            EmptyView()
+        if let error = item.cloudError {
+            badge("exclamationmark.icloud.fill", "Sync problem: \(error)", .red)
+        } else {
+            switch item.cloud {
+            case .online: badge("icloud.and.arrow.down", "In the cloud only. Opens after downloading.", .secondary)
+            case .downloading: badge("arrow.down.circle.fill", "Downloading", .accentColor)
+            case .waiting: badge("icloud.and.arrow.up", "Waiting to upload", .secondary)
+            case .uploading: badge("arrow.up.circle.fill", "Uploading", .accentColor)
+            case .downloaded, nil: EmptyView()
+            }
         }
+        if item.isShared { badge("person.2.fill", "Shared", .secondary) }
+    }
+
+    private func badge(_ symbol: String, _ help: String, _ color: Color) -> some View {
+        Image(systemName: symbol).font(.system(size: 10, weight: .medium))
+            .foregroundStyle(isOnAccent ? Color.white.opacity(0.85) : color)
+            .help(help)
+            .accessibilityLabel(help)
     }
 }
 
@@ -669,11 +681,17 @@ struct FileContextMenu: View {
                 browser.compressSelection()
             }
             QuickActionsMenu(browser: browser, urls: urls)
-            if items.contains(where: { $0.cloud == .online }) {
-                Button("Download Now") { browser.downloadCloudItems(items) }
-            }
-            if items.contains(where: { $0.cloud == .downloaded }) {
-                Button("Remove Download") { browser.removeCloudDownloads(items) }
+            if items.contains(where: { $0.isNavigable && $0.cloud != nil }) {
+                let name = items.count == 1 ? browser.services.displayName(items[0]) : "\(items.count) items"
+                Button(items.count == 1 ? "Download Folder…" : "Download All…") { browser.planCloud(.download, items.map(\.url), name: name) }
+                Button("Remove Downloads…") { browser.planCloud(.free, items.map(\.url), name: name) }
+            } else {
+                if items.contains(where: { $0.cloud == .online }) {
+                    Button("Download Now") { browser.downloadCloudItems(items) }
+                }
+                if items.contains(where: { $0.cloud == .downloaded }) {
+                    Button("Remove Download") { browser.removeCloudDownloads(items) }
+                }
             }
             if items.contains(where: { Archiver.canExtract($0.url) }) {
                 Button("Extract Here") {

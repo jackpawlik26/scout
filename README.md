@@ -48,9 +48,9 @@ That builds Scout, puts it in Applications, opens it, and adds the `scout` comma
 
 ## What it does
 
-> **New in 0.4:** Give files your own fields (Status, Client, Due…) and get sidebar groups that keep themselves up to date. Attach Notion, Figma or GitHub links to folders, save window layouts for ⌥⌘1–9, and keep a Downloads window on top. Plus `code .` in Go to Path, F2–F8, an AI Agents page and AVIF/WebP. [See what's new](https://scoutformac.com/docs/#new).
+> **New in 0.5:** See what your cloud drives are doing. Files in iCloud, OneDrive, Dropbox and more show when they're uploading, online-only or stuck, and you can download or free up a whole cloud folder at once. [See what's new](https://scoutformac.com/docs/#new).
 >
-> **New in 0.3:** Triage Downloads, History, Ask Scout, Compare Folders, cloud buckets (R2, S3), Disk Map, notes and more.
+> **New in 0.4:** Give files your own fields (Status, Client, Due…) and get sidebar groups that keep themselves up to date. Attach Notion, Figma or GitHub links to folders, save window layouts for ⌥⌘1–9, and keep a Downloads window on top. Plus `code .` in Go to Path, F2–F8, an AI Agents page and AVIF/WebP.
 
 **Find anything in a few keystrokes.** Press ⌥Space in any app, or ⌘K inside Scout, and type a few letters. Folders you use most come first; files are found by name or by what's inside them. Filter by kind or date, and save searches you repeat.
 

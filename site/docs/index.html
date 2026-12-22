@@ -43,7 +43,7 @@
 
 <div class="wrap">
   <header class="docs-hero">
-    <span class="kicker">Docs · Scout 0.4.2</span>
+    <span class="kicker">Docs · Scout 0.5</span>
     <h1>Everything Scout can do.</h1>
     <p>How to install Scout, find your way around, and get the most out of it, from your first ⌥Space to the <code style="font:500 .86em var(--mono)">scout</code> command.</p>
     <div class="quick">
@@ -76,8 +76,12 @@
           <a href="#cleanup">Clean Up</a>
           <a href="#more-actions">Archives and Quick Actions</a>
           <a href="#settings">Settings</a>
-          <div class="toc-group">New in 0.4</div>
+          <div class="toc-group">New in 0.5</div>
           <a href="#new">What’s new</a>
+          <a href="#cloud">Cloud sync status</a>
+          <a href="#cloud-folders">Whole cloud folders</a>
+          <div class="toc-group">New in 0.4</div>
+          <a href="#new-0-4">What’s new in 0.4</a>
           <a href="#fields">Your own fields</a>
           <a href="#folder-links">Links on folders</a>
           <a href="#layouts">Saved layouts</a>
@@ -318,13 +322,48 @@
         </section>
       </div>
 
+      <!-- ============ NEW IN 0.5 ============ -->
+      <div class="part">
+        <span class="kicker">New in 0.5</span>
+
+        <section id="new">
+          <h2>What’s new in 0.5</h2>
+          <p>Scout 0.5 shows what your cloud drives are doing, and handles whole cloud folders at once. If you have an older Scout, <a href="#updating">download the new one</a> and replace it. See the <a href="../changelog/">changelog</a> for the full list.</p>
+        </section>
+
+        <section id="cloud">
+          <h2>Cloud sync status<span class="new-pill">0.5</span></h2>
+          <p>In iCloud Drive, OneDrive, Dropbox and other cloud drives that sync through macOS, a small badge next to a file’s name says where it is. Badges show in list, icon and column view, and update on their own.</p>
+          <div class="table"><table>
+            <tr><th>Badge</th><th>What it means</th></tr>
+            <tr><td>Cloud with a down arrow</td><td>In the cloud only. It opens after downloading.</td></tr>
+            <tr><td>Filled circle, down arrow</td><td>Downloading</td></tr>
+            <tr><td>Cloud with an up arrow</td><td>Waiting to upload</td></tr>
+            <tr><td>Filled circle, up arrow</td><td>Uploading</td></tr>
+            <tr><td>Red cloud</td><td>A sync problem. Point at it to see the reason.</td></tr>
+            <tr><td>Two people</td><td>Shared. The info panel says who shared it.</td></tr>
+            <tr><td>No badge</td><td>On your Mac and up to date</td></tr>
+          </table></div>
+        </section>
+
+        <section id="cloud-folders">
+          <h2>Whole cloud folders<span class="new-pill">0.5</span></h2>
+          <p>Right-click a folder in a cloud drive:</p>
+          <ul>
+            <li><strong>Download Folder…</strong> brings everything in it onto your Mac, ready for a flight.</li>
+            <li><strong>Remove Downloads…</strong> frees the space. The files stay in the cloud and open when you need them.</li>
+          </ul>
+          <p>To do a whole drive, right-click it in the sidebar: the same choices cover everything in it. Scout counts the files and shows the size before anything happens, and you can cancel partway. Files that haven’t finished uploading always stay on your Mac.</p>
+        </section>
+      </div>
+
       <!-- ============ NEW IN 0.4 ============ -->
       <div class="part">
         <span class="kicker">New in 0.4</span>
 
-        <section id="new">
+        <section id="new-0-4">
           <h2>What’s new in 0.4</h2>
-          <p>Scout 0.4 adds everything in this part, and anything marked <span class="new-pill">0.4</span> elsewhere on this page. If you have an older Scout, <a href="#updating">download the new one</a> and replace it. See the <a href="../changelog/">changelog</a> for the full list.</p>
+          <p>Scout 0.4 added everything in this part, and anything marked <span class="new-pill">0.4</span> elsewhere on this page. See the <a href="../changelog/">changelog</a> for the full list.</p>
         </section>
 
         <section id="fields">

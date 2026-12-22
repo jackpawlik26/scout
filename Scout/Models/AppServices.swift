@@ -12,6 +12,8 @@ struct Place: Identifiable, Hashable {
     /// External drives, disk images and network shares show an eject button.
     var isEjectable = false
     var id: String { url.filePath }
+    /// iCloud Drive, a cloud drive, or a folder inside one.
+    var isCloud: Bool { id.contains("/Library/CloudStorage/") || id.contains("/Library/Mobile Documents/") }
 }
 
 /// App-wide state shared by every window: the folder index for ⌘K, visit history,

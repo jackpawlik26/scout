@@ -198,6 +198,7 @@ private struct ColumnRow: View {
             FileIconView(item: item, size: 16)
             Text(services?.displayName(item) ?? item.name).font(.system(size: 13)).lineLimit(1).truncationMode(.middle)
             Spacer(minLength: 4)
+            CloudBadge(item: item, isOnAccent: isSelected && isActive)
             if let gitState { GitBadge(state: gitState, isFolder: item.isNavigable) }
             if item.isNavigable {
                 Image(systemName: "chevron.right").font(.system(size: 9, weight: .medium))

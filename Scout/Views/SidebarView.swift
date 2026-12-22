@@ -291,6 +291,11 @@ struct SidebarView: View {
                 Button("Open in \(DevApp.preferredTerminal?.name ?? "Terminal")") { browser.openInTerminal(place.url) }
             }
             OpenInMenu(url: place.url)
+            if place.isCloud {
+                Divider()
+                Button("Download Everything…") { browser.planCloud(.download, [place.url], name: place.name) }
+                Button("Remove Downloads…") { browser.planCloud(.free, [place.url], name: place.name) }
+            }
             extraMenu()
         }
     }

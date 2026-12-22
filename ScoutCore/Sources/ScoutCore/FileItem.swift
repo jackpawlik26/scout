@@ -31,6 +31,10 @@ public struct FileItem: Identifiable, Hashable, Sendable {
     public var tags: [FileTag] = []
     /// For iCloud / OneDrive / other cloud files: whether it's on this Mac.
     public var cloud: CloudState?
+    /// Why the last upload or download failed.
+    public var cloudError: String?
+    /// Shared with other people, through its cloud service.
+    public var isShared = false
     /// Where a download or Mail attachment came from, when macOS recorded it.
     public var source: DownloadSource?
 
@@ -67,21 +71,22 @@ public struct FileItem: Identifiable, Hashable, Sendable {
 
     public var path: String { url.filePath }
 
+    /// What macOS knows about its sync, in one piece.
+    public var cloudStatus: CloudStatus? {
+        get { cloud.map { CloudStatus(state: $0, error: cloudError, isShared: isShared) } }
+        set {
+            cloud = newValue?.state
+            cloudError = newValue?.error
+            isShared = newValue?.isShared ?? false
+        }
+    }
+
     // Non-optional keys so table columns can sort on them.
     public var sizeSortKey: Int64 { size ?? folderBytes ?? -1 }
     public var modifiedSortKey: Date { dateModified ?? .distantPast }
     public var createdSortKey: Date { dateCreated ?? .distantPast }
     public var addedSortKey: Date { dateAdded ?? .distantPast }
     public var sourceSortKey: String { source?.summary ?? "" }
-}
-
-/// Where a cloud file's contents are.
-public enum CloudState: Sendable, Hashable {
-    /// Only in the cloud (downloads when opened).
-    case online
-    case downloading
-    /// On this Mac.
-    case downloaded
 }
 
 public extension URL {

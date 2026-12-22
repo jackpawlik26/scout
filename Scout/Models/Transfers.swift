@@ -9,10 +9,12 @@ nonisolated final class Transfer: Identifiable, @unchecked Sendable {
     let id = UUID()
     let title: String
     let totalBytes: Int64
+    let symbol: String
     let started = Date()
     private let state = Mutex((done: Int64(0), current: "", cancelled: false))
 
-    init(title: String, totalBytes: Int64) {
+    init(title: String, totalBytes: Int64, symbol: String = "doc.on.doc") {
+        self.symbol = symbol
         self.title = title
         self.totalBytes = totalBytes
     }

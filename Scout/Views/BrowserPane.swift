@@ -138,6 +138,15 @@ struct BrowserPane: View {
         } message: {
             Text(browser.alertMessage ?? "")
         }
+        .alert(browser.cloudPlan.map { $0.kind == .download ? "Download “\($0.name)”?" : "Remove downloads in “\($0.name)”?" } ?? "",
+               isPresented: Binding(get: { browser.cloudPlan != nil }, set: { if !$0 { browser.cloudPlan = nil } }),
+               presenting: browser.cloudPlan) { plan in
+            Button(plan.kind == .download ? "Download" : "Remove Downloads") { browser.runCloud(plan) }
+                .keyboardShortcut(.defaultAction)
+            Button("Cancel", role: .cancel) {}
+        } message: { plan in
+            Text(BrowserModel.explain(plan))
+        }
     }
 
     // MARK: - Header

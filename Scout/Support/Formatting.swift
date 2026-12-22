@@ -182,7 +182,8 @@ struct ThumbnailView: View {
             }
         }
         .frame(width: size, height: size)
-            .task(id: item) {
+            // Not the whole item: a sync badge changing shouldn't redraw the preview.
+            .task(id: [item.path, "\(item.modifiedSortKey)", "\(item.cloud == .online)"]) {
                 thumbnail = nil
                 guard !item.isDirectory else { return }
                 thumbnail = await Self.makeThumbnail(for: item.url, size: size)

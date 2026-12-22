@@ -11,11 +11,8 @@ public struct LocalFileSource: FileSource {
         .fileSizeKey, .contentModificationDateKey, .creationDateKey, .addedToDirectoryDateKey,
         .contentTypeKey,
     ]
-    /// iCloud / OneDrive status: slow (about 50µs a file), so only read where files can sync.
-    static let cloudKeys: [URLResourceKey] = [
-        .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey, .ubiquitousItemIsDownloadingKey,
-    ]
-    static let resourceKeys = basicKeys + cloudKeys
+    /// iCloud / OneDrive status is slow (up to 1 ms a file), so it's only read where files can sync.
+    static let resourceKeys = basicKeys + CloudStatus.keys
 
     /// Lists a folder. Built to stay quick in folders with tens of thousands of items:
     /// slow attributes are skipped or shared, and files are read on several cores at once.
@@ -59,7 +56,7 @@ public struct LocalFileSource: FileSource {
     }
 
     /// Whether files in this folder can be iCloud or cloud-storage (OneDrive, Dropbox…) files.
-    static func maySync(_ folder: URL) -> Bool {
+    public static func maySync(_ folder: URL) -> Bool {
         let path = folder.filePath
         if path.contains("/Library/Mobile Documents/") || path.contains("/Library/CloudStorage/") { return true }
         return (try? folder.resourceValues(forKeys: [.isUbiquitousItemKey]).isUbiquitousItem) == true
@@ -98,13 +95,7 @@ public struct LocalFileSource: FileSource {
         item.tags = Tags.read(url)
         if !isDirectory { item.source = DownloadSource.read(url) }
         #endif
-        if cloud, v.isUbiquitousItem == true {
-            if v.ubiquitousItemIsDownloading == true {
-                item.cloud = .downloading
-            } else if let status = v.ubiquitousItemDownloadingStatus {
-                item.cloud = status == .notDownloaded ? .online : .downloaded
-            }
-        }
+        if cloud { item.cloudStatus = CloudStatus(v) }
         return item
     }
 

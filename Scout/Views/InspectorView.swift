@@ -66,6 +66,7 @@ private struct ItemInspector: View {
     let item: FileItem
     @State private var folderSize: FolderStats.Size?
     @State private var itemCount: Int?
+    @State private var sharedBy: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -91,6 +92,8 @@ private struct ItemInspector: View {
                 if item.dateAdded != nil { InfoRow("Added", value: Format.date(item.dateAdded)) }
                 InfoRow("Where", value: PathDisplay.display(item.url.deletingLastPathComponent().filePath,
                                                             home: browser.services.homePath))
+                if let cloudText { InfoRow("Cloud", value: cloudText) }
+                if let sharedBy { InfoRow("Shared by", value: sharedBy) }
                 HStack(alignment: .firstTextBaseline) {
                     Text("Tags").foregroundStyle(Color.textSubtle)
                     Spacer(minLength: 12)
@@ -143,10 +146,27 @@ private struct ItemInspector: View {
         .task(id: item.id) {
             folderSize = nil
             itemCount = nil
+            sharedBy = nil
+            if item.isShared {
+                let path = item.path
+                sharedBy = await Task.detached { CloudStatus.sharedBy(path) }.value
+            }
             guard item.isNavigable else { return }
             let url = item.url
             itemCount = await Task.detached { FolderStats.itemCount(of: url) }.value
             folderSize = await browser.services.folderSize(url)
+        }
+    }
+
+    private var cloudText: String? {
+        if let error = item.cloudError { return "Sync problem: \(error)" }
+        return switch item.cloud {
+        case .online: "In the cloud only"
+        case .downloading: "Downloading…"
+        case .waiting: "Waiting to upload"
+        case .uploading: "Uploading…"
+        case .downloaded: item.isNavigable ? nil : "Up to date"
+        case nil: nil
         }
     }
 

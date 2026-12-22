@@ -79,19 +79,52 @@
   </div>
 </section>
 
-<!-- 4. Clean up -->
-<section class="scene" id="clean">
-  <div class="caption" id="cleanCap"><h2>See the space. Choose what goes.</h2><p>Scout finds what you can free up. Nothing moves until you say so.</p></div>
-  <div class="window" id="cleanWin" style="width:1640px;height:969px;top:290px;margin-left:-820px">
-    <img class="shot" id="cleanShot" src="../../site/assets/shots/cleanup.webp" style="top:0">
+<!-- 4. Fields and links -->
+<section class="scene" id="fields">
+  <div class="caption" id="fieldsCap"><h2>Track work right on your folders.</h2><p>Add a status, client or due date, and keep the links that go with them.</p></div>
+  <div class="window" id="fieldsWin" style="width:1640px;height:969px;top:290px;margin-left:-820px">
+    <img class="shot" id="fieldsShot" src="../../site/assets/shots/list.webp" style="top:0">
   </div>
 </section>
 
-<!-- 5. End card -->
+<!-- 5. Triage -->
+<section class="scene" id="triage">
+  <div class="caption" id="triageCap"><h2>Clear out Downloads, one key at a time.</h2><p>Scout learns where your files go, and rules handle the repeats.</p></div>
+  <div class="window" id="triageWin" style="width:1640px;height:969px;top:290px;margin-left:-820px">
+    <img class="shot" id="triageShot" src="../../site/assets/shots/triage.webp" style="top:0">
+  </div>
+</section>
+
+<!-- 6. Cloud -->
+<section class="scene" id="cloud">
+  <div class="caption" id="cloudCap"><h2>Know when it’s in the cloud.</h2><p>Watch uploads finish. Download a whole folder, or free up its space.</p></div>
+  <div class="window" id="cloudWin" style="width:1640px;height:969px;top:290px;margin-left:-820px">
+    <img class="shot" id="cloudShot" src="assets/cloud-uploading.webp" style="top:0">
+    <img class="shot" id="cloudDone" src="assets/cloud-synced.webp" style="top:0;opacity:0">
+  </div>
+</section>
+
+<!-- 7. Disk Map -->
+<section class="scene" id="disk">
+  <div class="caption" id="diskCap"><h2>See what fills your disk.</h2><p>Every block is a file or folder. Click one to look inside.</p></div>
+  <div class="window" id="diskWin" style="width:1640px;height:969px;top:290px;margin-left:-820px">
+    <img class="shot" id="diskShot" src="../../site/assets/shots/diskmap.webp" style="top:0">
+  </div>
+</section>
+
+<!-- 8. AI Agents -->
+<section class="scene" id="agents">
+  <div class="caption" id="agentsCap"><h2>Your AI projects, in one place.</h2><p>Claude Code, Codex and Cursor, with tokens used and running dev servers.</p></div>
+  <div class="window" id="agentsWin" style="width:1640px;height:969px;top:290px;margin-left:-820px">
+    <img class="shot" id="agentsShot" src="../../site/assets/shots/agents.webp" style="top:0">
+  </div>
+</section>
+
+<!-- 9. End card -->
 <section class="scene center" id="end">
   <img id="endIcon" src="assets/icon.png" width="200" height="200" alt="">
   <div class="wordmark" id="endWord" style="font-size:96px;margin-top:22px">Scout</div>
-  <div class="tagline" id="endTag">A faster file browser for your Mac.</div>
+  <div class="tagline" id="endTag">The fastest way around your Mac.</div>
   <div class="meta" id="endMeta">
     <span class="pill solid">Download free</span>
     <span class="pill ghost">scoutformac.com</span>
@@ -129,7 +162,25 @@ function key(el, t, appear, press) {
   el.style.background = down > .5 ? '#2A2A2F' : '#1E1E21';
 }
 
-const T = { intro: [0, 2.5], jump: [2.5, 5.7], browse: [5.7, 9.5], clean: [9.5, 12.3], end: [12.3, 99] };
+const T = {
+  intro: [0, 2.5], jump: [2.5, 5.7], browse: [5.7, 9.1], fields: [9.1, 12.2], triage: [12.2, 15.1],
+  cloud: [15.1, 18.5], disk: [18.5, 21.1], agents: [21.1, 23.7], end: [23.7, 99],
+};
+
+// A window scene: the window rises, then the shot zooms in towards `origin` until `scale`.
+function windowScene(id, t, scale, origin, shots = [id + 'Shot']) {
+  const [a, b] = T[id];
+  scene($(id), t, a, b);
+  enter($(id + 'Cap'), t, a + .05);
+  const rise = easeOut(prog(t, a + .1, a + .8));
+  $(id + 'Win').style.transform = `translateY(${lerp(260, 0, rise)}px)`;
+  $(id + 'Win').style.opacity = prog(t, a + .1, a + .4);
+  const zoom = easeInOut(prog(t, a + .7, a + 1.7));
+  for (const shot of shots) {
+    $(shot).style.transformOrigin = origin;
+    $(shot).style.transform = `scale(${lerp(1, scale, zoom) + prog(t, a + 1.7, b) * .02})`;
+  }
+}
 
 window.render = function (t) {
   // 1. Intro
@@ -156,28 +207,27 @@ window.render = function (t) {
   scene($('browse'), t, ...T.browse);
   enter($('browseCap'), t, 5.75);
   const bp = easeOut(prog(t, 5.8, 6.5));
-  $('browseWin').style.transform = `translateY(${lerp(260, 0, bp)}px) scale(${1 + prog(t, 6.5, 9.5) * .035})`;
+  $('browseWin').style.transform = `translateY(${lerp(260, 0, bp)}px) scale(${1 + prog(t, 6.5, 9.1) * .035})`;
   $('browseWin').style.opacity = prog(t, 5.8, 6.1);
   $('iconShot').style.opacity = easeInOut(prog(t, 7.8, 8.05));
 
-  // 4. Clean up: rises, then scrolls down the list of categories.
-  scene($('clean'), t, ...T.clean);
-  enter($('cleanCap'), t, 9.55);
-  const cp = easeOut(prog(t, 9.6, 10.3));
-  $('cleanWin').style.transform = `translateY(${lerp(260, 0, cp)}px)`;
-  $('cleanWin').style.opacity = prog(t, 9.6, 9.9);
-  $('cleanShot').style.transform = `scale(${1 + easeInOut(prog(t, 10.2, 12.4)) * .04})`;
-  $('cleanShot').style.transformOrigin = '50% 30%';
+  // 4–8. What's new since launch, each zoomed to the part that matters.
+  windowScene('fields', t, 1.15, '100% 88%');
+  windowScene('triage', t, 1.45, '57% 14%');
+  windowScene('cloud', t, 1.6, '20% 42%', ['cloudShot', 'cloudDone']);
+  $('cloudDone').style.opacity = easeInOut(prog(t, 17.3, 17.55)); // the uploads finish
+  windowScene('disk', t, 1.12, '100% 40%');
+  windowScene('agents', t, 1.4, '57% 24%');
 
-  // 5. End card
+  // 9. End card
   scene($('end'), t, ...T.end);
-  const ep = easeBack(prog(t, 12.35, 12.95));
+  const ep = easeBack(prog(t, 23.75, 24.35));
   $('endIcon').style.transform = `scale(${lerp(.6, 1, ep)})`;
-  $('endIcon').style.opacity = prog(t, 12.35, 12.6);
-  enter($('endWord'), t, 12.55);
-  enter($('endTag'), t, 12.75);
-  enter($('endMeta'), t, 12.95);
-  enter($('endFine'), t, 13.15);
+  $('endIcon').style.opacity = prog(t, 23.75, 24);
+  enter($('endWord'), t, 23.95);
+  enter($('endTag'), t, 24.15);
+  enter($('endMeta'), t, 24.35);
+  enter($('endFine'), t, 24.55);
 };
 
 window.ready = Promise.all([...document.images].map(i => i.decode())).then(() => window.render(0));

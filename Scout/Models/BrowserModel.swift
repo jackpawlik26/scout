@@ -138,6 +138,8 @@ final class BrowserModel: Identifiable {
     /// Something slow in progress ("Compressing…"), shown in the footer.
     private(set) var activity: String?
     var alertMessage: String?
+    /// Download Folder / Remove Downloads, waiting for you to confirm.
+    var cloudPlan: CloudPlan?
 
     private(set) var loadError: String?
     private(set) var needsPermission = false
@@ -221,7 +223,14 @@ final class BrowserModel: Identifiable {
     /// The pane (column) this tab lives in.
     @ObservationIgnored weak var pane: PaneModel?
     @ObservationIgnored weak var undoManager: UndoManager?
-    @ObservationIgnored private var watcher: DirectoryWatcher?
+    @ObservationIgnored private var watcher: DirectoryWatcher? {
+        didSet { if watcher == nil { stopFollowingCloud() } }
+    }
+    /// Keeps sync badges current in cloud folders.
+    @ObservationIgnored private var cloudWatcher: FileEventWatcher?
+    @ObservationIgnored private var cloudTask: Task<Void, Never>?
+    /// Files that just changed: checked a few times, since the service takes a moment to notice.
+    @ObservationIgnored private var cloudRecheck: [String: Int] = [:]
     @ObservationIgnored private var reloadTask: Task<Void, Never>?
     @ObservationIgnored private var loadGeneration = 0
     /// Select this once the folder loads (e.g. the folder you just came up from).
@@ -695,6 +704,7 @@ final class BrowserModel: Identifiable {
                 selectPath(pending)
             }
             watch(target)
+            followCloud(target)
         } catch {
             guard generation == loadGeneration else { return }
             items = []
@@ -1111,6 +1121,7 @@ final class BrowserModel: Identifiable {
                 }
             }
             refreshDisplayed()
+            checkCloud()
         }
     }
 
@@ -1190,6 +1201,86 @@ final class BrowserModel: Identifiable {
 
     // MARK: - Cloud files
 
+    private func followCloud(_ folder: URL) {
+        guard LocalFileSource.maySync(folder) else {
+            stopFollowingCloud()
+            return
+        }
+        if cloudWatcher?.path != folder.filePath {
+            stopFollowingCloud()
+            cloudWatcher = FileEventWatcher(path: folder.filePath) { [weak self] in self?.checkCloud($0) }
+        }
+        checkCloud()
+    }
+
+    private func stopFollowingCloud() {
+        cloudWatcher = nil
+        cloudTask?.cancel()
+        cloudTask = nil
+        cloudRecheck = [:]
+    }
+
+    /// Re-reads the sync status of `changed` files and any that are still syncing, until
+    /// everything settles. Nothing runs while the folder is in sync.
+    private func checkCloud(_ changed: [String] = []) {
+        guard cloudWatcher != nil else { return }
+        if !changed.isEmpty {
+            let shown = Set((items + expandedItems).map(\.path))
+            for path in changed where shown.contains(path) { cloudRecheck[path] = 4 }
+        }
+        guard !cloudToCheck.isEmpty else { return }
+        cloudTask?.cancel()
+        cloudTask = Task { [weak self] in
+            var wait = 1.0
+            while !Task.isCancelled, let paths = self?.cloudToCheck, !paths.isEmpty {
+                let found = await Self.readCloud(paths)
+                guard !Task.isCancelled, let changed = self?.applyCloud(found) else { return }
+                // Slows down when a sync is stuck or paused.
+                wait = changed ? 1 : min(wait * 1.4, 10)
+                try? await Task.sleep(for: .seconds(wait))
+            }
+        }
+    }
+
+    private var expandedItems: [FileItem] { expanded.flatMap { childItems[$0] ?? [] } }
+
+    private var cloudToCheck: Set<String> {
+        Set((items + expandedItems).filter { $0.cloud?.isSyncing == true }.map(\.path)).union(cloudRecheck.keys)
+    }
+
+    @concurrent nonisolated private static func readCloud(_ paths: Set<String>) async -> [String: CloudStatus] {
+        var found: [String: CloudStatus] = [:]
+        for path in paths { found[path] = CloudStatus.read(path) }
+        return found
+    }
+
+    /// Returns whether anything changed.
+    private func applyCloud(_ found: [String: CloudStatus]) -> Bool {
+        cloudRecheck = cloudRecheck.compactMapValues { $0 > 1 ? $0 - 1 : nil }
+        func updated(_ list: [FileItem]) -> [FileItem]? {
+            var list = list
+            var changed = false
+            for index in list.indices {
+                guard let status = found[list[index].path], list[index].cloudStatus != status else { continue }
+                list[index].cloudStatus = status
+                changed = true
+            }
+            return changed ? list : nil
+        }
+        var changed = false
+        for folder in expanded {
+            guard let children = childItems[folder], let new = updated(children) else { continue }
+            childItems[folder] = new
+            changed = true
+        }
+        if let new = updated(items) {
+            items = new // refreshes what's shown
+            return true
+        }
+        if changed { refreshDisplayed() }
+        return changed
+    }
+
     /// Downloads online-only cloud files now (iCloud, OneDrive…).
     func downloadCloudItems(_ items: [FileItem]) {
         for item in items where item.cloud == .online {
@@ -1200,6 +1291,7 @@ final class BrowserModel: Identifiable {
         Task {
             try? await Task.sleep(for: .milliseconds(500))
             await reload()
+            checkCloud(items.map(\.path))
         }
     }
 
