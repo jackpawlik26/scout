@@ -1,0 +1,11 @@
+{
+  // Sends www.scoutformac.com to scoutformac.com. Separate from the site's own Worker so that one
+  // stays plain static files. Only needs deploying if this changes:
+  //   npx wrangler@4 deploy --config site-www/wrangler.jsonc
+  "name": "scout-www",
+  "main": "redirect.js",
+  "compatibility_date": "2026-11-13",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "www.scoutformac.com", "custom_domain": true }]
+}
